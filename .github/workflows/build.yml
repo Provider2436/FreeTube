@@ -58,15 +58,6 @@ jobs:
         - runtime: linux-arm64
           os: ubuntu-latest
 
-        - runtime: macos
-          os: macOS-latest
-
-        - runtime: win-x64
-          os: windows-latest
-
-        - runtime: win-arm64
-          os: windows-latest
-
     runs-on: ${{ matrix.os }}
 
     steps:

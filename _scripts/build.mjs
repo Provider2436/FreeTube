@@ -37,7 +37,7 @@ for (const arch of archSet) {
   } else if (platform === 'win32') {
     targets = Platform.WINDOWS.createTarget(['nsis', 'zip', '7z', 'portable'], arch)
   } else if (platform === 'linux') {
-    targets = Platform.LINUX.createTarget(['deb', 'zip', '7z', 'rpm', 'AppImage', 'pacman'], arch)
+    targets = Platform.LINUX.createTarget(['rpm', 'AppImage'], arch)
   }
 
   const archName = Arch[arch]

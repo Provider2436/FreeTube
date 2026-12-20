@@ -1,3 +1,8 @@
 .box {
   justify-content: center;
 }
+
+.invidiousAccountText {
+  text-align: center;
+  margin-block: 0 8px;
+}

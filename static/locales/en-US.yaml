@@ -662,6 +662,28 @@ Settings:
     Non-transferable setting key: 'Non-transferable setting key: {key}'
     How do I import my subscriptions?: How do I import my subscriptions?
     Manage Subscriptions: Manage Subscriptions
+    Invidious Account:
+      Invidious Account: Invidious Account
+      Login Description: 'Log in to your account on {instance} to import your subscriptions, watch history and playlists into FreeTube. The login happens on the Invidious website itself, FreeTube never sees your password.'
+      Log In: Log in to Invidious
+      Log Out: Log out
+      Logged In To: 'Logged in to {instance}'
+      Logged Out: Logged out of Invidious
+      Login Successful: Logged in to Invidious
+      Login Failed: Invidious login failed
+      Sync Now: Sync now
+      Syncing: Syncing…
+      Sync On Startup: Sync on startup
+      Sync Started: Importing data from Invidious…
+      Sync Finished: 'Invidious sync finished:'
+      Sync Failed: Invidious sync failed
+      Session Expired: Your Invidious session has expired, please log in again
+      Never Synced: Not synced yet
+      Last Synced: 'Last synced: {date}'
+      Result Subscriptions: '{count} new subscriptions'
+      Result Playlists: '{created} playlists created, {updated} updated'
+      Result History: '{count} history entries added'
+      Result History Failed: '{count} unavailable videos skipped'
   Proxy Settings:
     Proxy Settings: Proxy
     Proxy Warning: FreeTube doesn't have a built-in proxy but can connect to an external proxy, such as one running on your machine like Tor or an external proxy such-as a SOCKS5 proxy provided by some VPNs. If enabled, make sure your proxy/Tor is configured properly, or FreeTube won't be able to fetch any data.

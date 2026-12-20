@@ -131,6 +131,8 @@ import { translateWindowTitle } from './helpers/strings'
 import { loadLocale } from './i18n/index'
 import { getLocalClip } from './helpers/api/local.js'
 import { getClipInvidious } from './helpers/api/invidious.js'
+import { InvidiousAccountAuthError, isInvidiousAccountSupported, isLoggedInToInvidious, syncFromInvidious } from './helpers/invidiousAccount'
+import { showInvidiousSyncResult } from './helpers/invidiousAccountToasts'
 
 const route = useRoute()
 const router = useRouter()
@@ -190,8 +192,12 @@ onMounted(async () => {
   })
 
   store.dispatch('grabAllProfiles', t('Profile.All Channels')).then(() => {
-    store.dispatch('grabHistory')
-    store.dispatch('grabAllPlaylists')
+    const historyPromise = store.dispatch('grabHistory')
+    const playlistsPromise = store.dispatch('grabAllPlaylists')
+
+    Promise.all([historyPromise, playlistsPromise]).then(() => {
+      runInvidiousStartupSync()
+    })
     store.dispatch('grabAllSubscriptions')
     store.dispatch('grabSearchHistoryEntries')
 
@@ -265,6 +271,31 @@ const updateBannerMessage = computed(() => {
     versionNumber: latestVersionNumber.value
   })
 })
+
+// Only sync on startup if the last sync is older than this, so opening new windows doesn't trigger a sync each time
+const INVIDIOUS_STARTUP_SYNC_INTERVAL = 30 * 60 * 1000
+
+async function runInvidiousStartupSync() {
+  if (
+    !isInvidiousAccountSupported() ||
+    !store.getters.getInvidiousAccountSyncOnStartup ||
+    !isLoggedInToInvidious() ||
+    Date.now() - store.getters.getInvidiousAccountLastSync < INVIDIOUS_STARTUP_SYNC_INTERVAL
+  ) {
+    return
+  }
+
+  try {
+    const result = await syncFromInvidious()
+    showInvidiousSyncResult(result)
+  } catch (error) {
+    console.error('Invidious startup sync failed', error)
+
+    if (error instanceof InvidiousAccountAuthError) {
+      showToast(t('Settings.Data Settings.Invidious Account.Session Expired'))
+    }
+  }
+}
 
 async function checkForNewUpdates() {
   if (!checkForUpdates.value) {

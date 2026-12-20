@@ -2,6 +2,72 @@
   <FtSettingsSection
     :title="$t('Settings.Data Settings.Data Settings')"
   >
+    <template v-if="invidiousAccountSupported">
+      <h4 class="groupTitle">
+        {{ t('Settings.Data Settings.Invidious Account.Invidious Account') }}
+      </h4>
+      <template v-if="!invidiousLoggedIn">
+        <p class="invidiousAccountText">
+          {{ t('Settings.Data Settings.Invidious Account.Login Description', { instance: currentInvidiousInstanceUrl }) }}
+        </p>
+        <FtFlexBox class="box">
+          <FtButton
+            :label="t('Settings.Data Settings.Invidious Account.Log In')"
+            :icon="['fas', 'right-to-bracket']"
+            @click="invidiousLogin"
+          />
+        </FtFlexBox>
+      </template>
+      <template v-else>
+        <p class="invidiousAccountText">
+          {{ t('Settings.Data Settings.Invidious Account.Logged In To', { instance: invidiousAccountInstance }) }}
+          <br>
+          {{ invidiousLastSyncText }}
+        </p>
+        <FtFlexBox class="box">
+          <FtToggleSwitch
+            :label="t('Subscriptions.Subscriptions')"
+            compact
+            :default-value="invidiousSyncSubscriptions"
+            @change="(value) => store.dispatch('updateInvidiousAccountSyncSubscriptions', value)"
+          />
+          <FtToggleSwitch
+            :label="t('History.History')"
+            compact
+            :default-value="invidiousSyncHistory"
+            @change="(value) => store.dispatch('updateInvidiousAccountSyncHistory', value)"
+          />
+          <FtToggleSwitch
+            :label="t('Playlists')"
+            compact
+            :default-value="invidiousSyncPlaylists"
+            @change="(value) => store.dispatch('updateInvidiousAccountSyncPlaylists', value)"
+          />
+          <FtToggleSwitch
+            :label="t('Settings.Data Settings.Invidious Account.Sync On Startup')"
+            compact
+            :default-value="invidiousSyncOnStartup"
+            @change="(value) => store.dispatch('updateInvidiousAccountSyncOnStartup', value)"
+          />
+        </FtFlexBox>
+        <FtFlexBox class="box">
+          <FtButton
+            :label="invidiousSyncRunning
+              ? t('Settings.Data Settings.Invidious Account.Syncing')
+              : t('Settings.Data Settings.Invidious Account.Sync Now')"
+            :icon="['fas', 'sync']"
+            @click="invidiousSync"
+          />
+          <FtButton
+            :label="t('Settings.Data Settings.Invidious Account.Log Out')"
+            :icon="['fas', 'right-from-bracket']"
+            text-color="var(--text-with-main-color)"
+            background-color="var(--primary-color)"
+            @click="invidiousLogout"
+          />
+        </FtFlexBox>
+      </template>
+    </template>
     <h4 class="groupTitle">
       {{ $t('Subscriptions.Subscriptions') }}
     </h4>
@@ -117,6 +183,7 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSettingsSection from '../FtSettingsSection/FtSettingsSection.vue'
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
+import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
 import { defaultUpdaterId, NON_TRANSFERABLE_SETTINGS } from '../../store/modules/settings'
@@ -132,12 +199,94 @@ import {
   writeFileWithPicker,
 } from '../../helpers/utils'
 import { processToBeAddedPlaylistVideo } from '../../helpers/playlists'
+import {
+  InvidiousAccountAuthError,
+  isInvidiousAccountSupported,
+  isInvidiousSyncInProgress,
+  loginToInvidious,
+  logoutFromInvidious,
+  syncFromInvidious,
+} from '../../helpers/invidiousAccount'
+import { showInvidiousSyncResult } from '../../helpers/invidiousAccountToasts'
 
 const IMPORT_DIRECTORY_ID = 'data-settings-import'
 const START_IN_DIRECTORY = 'downloads'
 
 const { t } = useI18n()
 const router = useRouter()
+
+// #region Invidious account
+
+const invidiousAccountSupported = isInvidiousAccountSupported()
+
+/** @type {import('vue').ComputedRef<string>} */
+const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvidiousInstanceUrl)
+/** @type {import('vue').ComputedRef<string>} */
+const invidiousAccountInstance = computed(() => store.getters.getInvidiousAccountInstance)
+const invidiousLoggedIn = computed(() => store.getters.getInvidiousAccountSid !== '' && invidiousAccountInstance.value !== '')
+const invidiousSyncSubscriptions = computed(() => store.getters.getInvidiousAccountSyncSubscriptions)
+const invidiousSyncHistory = computed(() => store.getters.getInvidiousAccountSyncHistory)
+const invidiousSyncPlaylists = computed(() => store.getters.getInvidiousAccountSyncPlaylists)
+const invidiousSyncOnStartup = computed(() => store.getters.getInvidiousAccountSyncOnStartup)
+/** @type {import('vue').ComputedRef<number>} */
+const invidiousLastSync = computed(() => store.getters.getInvidiousAccountLastSync)
+
+const invidiousLastSyncText = computed(() => {
+  if (!invidiousLastSync.value) {
+    return t('Settings.Data Settings.Invidious Account.Never Synced')
+  }
+
+  return t('Settings.Data Settings.Invidious Account.Last Synced', {
+    date: new Date(invidiousLastSync.value).toLocaleString()
+  })
+})
+
+const invidiousSyncRunning = ref(false)
+
+async function invidiousLogin() {
+  try {
+    const success = await loginToInvidious()
+
+    if (success) {
+      showToast(t('Settings.Data Settings.Invidious Account.Login Successful'))
+      await invidiousSync()
+    }
+  } catch (error) {
+    console.error(error)
+    showToast(`${t('Settings.Data Settings.Invidious Account.Login Failed')}: ${error.message ?? error}`)
+  }
+}
+
+async function invidiousSync() {
+  if (invidiousSyncRunning.value || isInvidiousSyncInProgress()) {
+    return
+  }
+
+  invidiousSyncRunning.value = true
+  showToast(t('Settings.Data Settings.Invidious Account.Sync Started'))
+
+  try {
+    const result = await syncFromInvidious()
+    showInvidiousSyncResult(result)
+  } catch (error) {
+    console.error(error)
+
+    if (error instanceof InvidiousAccountAuthError) {
+      showToast(t('Settings.Data Settings.Invidious Account.Session Expired'))
+    } else {
+      showToast(`${t('Settings.Data Settings.Invidious Account.Sync Failed')}: ${error.message ?? error}`)
+    }
+  } finally {
+    invidiousSyncRunning.value = false
+  }
+}
+
+async function invidiousLogout() {
+  await logoutFromInvidious()
+  showToast(t('Settings.Data Settings.Invidious Account.Logged Out'))
+}
+
+// #endregion Invidious account
 
 function openProfileSettings() {
   router.push('/settings/profile')

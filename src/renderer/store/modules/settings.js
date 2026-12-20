@@ -315,6 +315,14 @@ const state = {
   quickBookmarkTargetPlaylistId: 'favorites',
   generalAutoLoadMorePaginatedItemsEnabled: false,
   hideToTrayOnMinimize: false,
+  // Invidious account (see helpers/invidiousAccount.js)
+  invidiousAccountInstance: '',
+  invidiousAccountSid: '',
+  invidiousAccountSyncOnStartup: false,
+  invidiousAccountSyncSubscriptions: true,
+  invidiousAccountSyncHistory: true,
+  invidiousAccountSyncPlaylists: true,
+  invidiousAccountLastSync: 0,
 
   // The settings below have side effects
   currentLocale: 'system',
@@ -448,6 +456,13 @@ export const NON_TRANSFERABLE_SETTINGS = new Set([
   'hideToTrayOnMinimize',
   'screenshotAskPath',
   'screenshotFolderPath',
+  'invidiousAccountInstance',
+  'invidiousAccountSid',
+  'invidiousAccountSyncOnStartup',
+  'invidiousAccountSyncSubscriptions',
+  'invidiousAccountSyncHistory',
+  'invidiousAccountSyncPlaylists',
+  'invidiousAccountLastSync',
 
   /* Depends on process.env.SUPPORTS_LOCAL_API */
   'backendFallback',

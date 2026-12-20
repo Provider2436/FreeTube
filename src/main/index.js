@@ -1687,6 +1687,190 @@ function runApp() {
     }
   })
 
+  // region Invidious account (login + authenticated API requests)
+
+  /**
+   * @param {string} instanceUrl
+   * @returns {URL | null}
+   */
+  function parseInvidiousInstanceUrl(instanceUrl) {
+    if (typeof instanceUrl !== 'string') {
+      return null
+    }
+
+    const url = URL.parse(instanceUrl)
+
+    if (url === null || (url.protocol !== 'https:' && url.protocol !== 'http:')) {
+      return null
+    }
+
+    url.username = ''
+    url.password = ''
+    url.search = ''
+    url.hash = ''
+
+    return url
+  }
+
+  /**
+   * @param {string} instanceUrl
+   */
+  function invidiousInstanceBase(instanceUrl) {
+    const url = parseInvidiousInstanceUrl(instanceUrl)
+    return url === null ? null : url.toString().replace(/\/$/, '')
+  }
+
+  let invidiousLoginInProgress = false
+
+  // Opens the instance's own login page in an isolated, in-memory session
+  // and resolves with the value of the SID session cookie once the user has logged in.
+  // The password never passes through FreeTube, the user types it directly into Invidious' page.
+  ipcMain.handle(IpcChannels.INVIDIOUS_ACCOUNT_LOGIN, async (event, instanceUrl, authorization) => {
+    if (!isFreeTubeUrl(event.senderFrame.url) || invidiousLoginInProgress) {
+      return null
+    }
+
+    const base = invidiousInstanceBase(instanceUrl)
+
+    if (base === null) {
+      return null
+    }
+
+    const { origin, hostname } = new URL(base)
+
+    invidiousLoginInProgress = true
+
+    // no "persist:" prefix, so nothing is written to disk
+    const loginSession = session.fromPartition(`invidious-login-${Date.now()}-${Math.floor(Math.random() * 1e9)}`, { cache: false })
+
+    if (proxyUrl) {
+      await loginSession.setProxy({ proxyRules: proxyUrl })
+    }
+
+    if (typeof authorization === 'string' && authorization.startsWith('Basic ')) {
+      // instance protected by HTTP basic auth
+      loginSession.webRequest.onBeforeSendHeaders(({ url, requestHeaders }, callback) => {
+        if (URL.parse(url)?.origin === origin) {
+          requestHeaders.Authorization = authorization
+        }
+
+        // eslint-disable-next-line n/no-callback-literal
+        callback({ requestHeaders })
+      })
+    }
+
+    const loginWindow = new BrowserWindow({
+      parent: BrowserWindow.fromWebContents(event.sender) ?? undefined,
+      width: 560,
+      height: 760,
+      autoHideMenuBar: true,
+      title: `Invidious login - ${hostname}`,
+      webPreferences: {
+        session: loginSession,
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      }
+    })
+
+    loginWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+
+    // keep the login window on the Invidious instance
+    loginWindow.webContents.on('will-navigate', (navigateEvent, url) => {
+      if (URL.parse(url)?.origin !== origin) {
+        navigateEvent.preventDefault()
+      }
+    })
+
+    return await new Promise((resolve) => {
+      let finished = false
+
+      const finish = (sid) => {
+        if (finished) {
+          return
+        }
+
+        finished = true
+        invidiousLoginInProgress = false
+        loginSession.cookies.off('changed', onCookieChanged)
+
+        if (!loginWindow.isDestroyed()) {
+          loginWindow.destroy()
+        }
+
+        loginSession.clearStorageData().catch(() => {})
+        resolve(sid)
+      }
+
+      const onCookieChanged = (_, cookie, _cause, removed) => {
+        if (removed || cookie.name !== 'SID' || !cookie.value) {
+          return
+        }
+
+        const cookieDomain = (cookie.domain ?? '').replace(/^\./, '')
+
+        if (cookieDomain === hostname || hostname.endsWith(`.${cookieDomain}`)) {
+          finish(cookie.value)
+        }
+      }
+
+      loginSession.cookies.on('changed', onCookieChanged)
+      loginWindow.on('closed', () => finish(null))
+
+      loginWindow.loadURL(`${base}/login`).catch((error) => {
+        console.error('Failed to open the Invidious login page', error)
+      })
+    })
+  })
+
+  // Performs a GET request against an Invidious API endpoint with the user's session cookie.
+  // This runs in the main process so that the Cookie header can be set and CORS doesn't get in the way.
+  ipcMain.handle(IpcChannels.INVIDIOUS_ACCOUNT_FETCH, async (event, instanceUrl, sid, authorization, path, query) => {
+    if (!isFreeTubeUrl(event.senderFrame.url)) {
+      throw new Error('Forbidden')
+    }
+
+    const base = invidiousInstanceBase(instanceUrl)
+
+    if (base === null || typeof path !== 'string' || !path.startsWith('/api/v1/') || path.includes('..')) {
+      throw new Error('Invalid Invidious request')
+    }
+
+    const requestUrl = new URL(base + path)
+
+    if (query && typeof query === 'object') {
+      for (const [key, value] of Object.entries(query)) {
+        requestUrl.searchParams.set(key, String(value))
+      }
+    }
+
+    const headers = { Accept: 'application/json' }
+
+    if (typeof sid === 'string' && sid.length > 0) {
+      if (/[\r\n;]/.test(sid)) {
+        throw new Error('Invalid session token')
+      }
+
+      headers.Cookie = `SID=${sid}`
+    }
+
+    if (typeof authorization === 'string' && authorization.startsWith('Basic ')) {
+      headers.Authorization = authorization
+    }
+
+    const response = await net.fetch(requestUrl.toString(), {
+      headers,
+      signal: AbortSignal.timeout(60_000)
+    })
+
+    return {
+      status: response.status,
+      body: await response.text()
+    }
+  })
+
+  // endregion Invidious account
+
   function updateThemeSource(baseTheme) {
     nativeTheme.themeSource = LIGHT_BASE_THEMES.includes(baseTheme)
       ? 'light'

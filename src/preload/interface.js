@@ -58,6 +58,28 @@ export default {
     ipcRenderer.send(IpcChannels.SET_INVIDIOUS_AUTHORIZATION, null)
   },
 
+  /**
+   * Opens the Invidious login page and resolves with the session ID, or null if the window was closed.
+   * @param {string} instanceUrl
+   * @param {string | null} authorization
+   * @returns {Promise<string | null>}
+   */
+  invidiousAccountLogin: (instanceUrl, authorization) => {
+    return ipcRenderer.invoke(IpcChannels.INVIDIOUS_ACCOUNT_LOGIN, instanceUrl, authorization)
+  },
+
+  /**
+   * @param {string} instanceUrl
+   * @param {string} sid
+   * @param {string | null} authorization
+   * @param {string} path
+   * @param {Record<string, string | number>} query
+   * @returns {Promise<{ status: number, body: string }>}
+   */
+  invidiousAccountFetch: (instanceUrl, sid, authorization, path, query) => {
+    return ipcRenderer.invoke(IpcChannels.INVIDIOUS_ACCOUNT_FETCH, instanceUrl, sid, authorization, path, query)
+  },
+
   startPowerSaveBlocker: () => {
     ipcRenderer.send(IpcChannels.START_POWER_SAVE_BLOCKER)
   },

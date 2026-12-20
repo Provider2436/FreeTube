@@ -34,8 +34,8 @@ jobs:
     # only run it in the FreeTubeApp/FreeTube repository to avoid unnecessary GitHub Actions usage/billing in forks.
     # Still allow manually triggering the workflow.
     # If a fork does need this workflow to run on every push to the default branch, they can change this condition in their fork to include their repository.
-    if: github.repository == 'FreeTubeApp/FreeTube' || github.event_name == 'workflow_dispatch'
-
+    if: github.repository == 'ryo/FreeTube' || github.event_name == 'workflow_dispatch'
+    
     cache-mode: write
     permissions:
       actions: write
@@ -47,10 +47,6 @@ jobs:
         runtime:
           - linux-x64
           - linux-arm64
-          - win-x64
-          - win-arm64
-          # macOS builds share a runner due to GitHub macOS runner capacity constraints
-          - macos
         include:
         - runtime: linux-x64
           os: ubuntu-latest

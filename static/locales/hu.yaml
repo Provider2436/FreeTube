@@ -201,6 +201,7 @@ User Playlists:
   Move Video to the Top: Videó áthelyezése az elejére
   Move Video to the Bottom: Videó áthelyezése a végére
   This playlist is private or does not exist.: Ez a lejátszási lista privát vagy nem létezik.
+  Video Moved: A(z) {title} áthelyezve a(z) {position} közül a(z) {total}. helyre.
 History:
   # On History Page
   History: 'Előzmények'
@@ -1086,7 +1087,6 @@ Age Restricted:
   This channel is age restricted: Ez a csatorna korhatáros
   This video is age restricted: Ez a videó korhatáros
 Display Label: '{label}: {value}'
-checkmark: ✓
 Feed:
   Feed Last Updated: '{feedName} frissítve: {date}'
   Refresh Feed: '{subscriptionName} frissítése'

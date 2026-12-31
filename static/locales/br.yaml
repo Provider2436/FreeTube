@@ -114,6 +114,7 @@ Search Filters:
   There are no more results for this search: 'N''eus ket mui netra da ziskouez evit ar c''hlask-mañ'
 # Sidebar
   Clear Filters: Skarzhañ ar siloù
+  No results found: N'eus bet kavet disoc'h ebet. Klaskit gant gerioù all pe cheñchit ar siloù
 Subscriptions:
     # On Subscriptions Page
   Subscriptions: 'Koumanantoù'
@@ -256,6 +257,7 @@ User Playlists:
   Move Video to the Top: Kas ar Video en Nec’h
   Move Video to the Bottom: Kas ar Video en Traoñ
   This playlist is private or does not exist.: Prevez eo ar roll-videoioù-mañ pe n'eus ket anezhañ.
+  Video Moved: "{title} kaset d'ar plas {position} diwar {total}."
 History:
   # On History Page
   History: 'Roll istor'
@@ -346,6 +348,7 @@ Settings:
       Everforest Light Medium: Everforest Sklaer Krenn
       Everforest Light Low: Everforest Sklaer Bihan
       Catppuccin Latte: Catppuccin Latte
+      Valyrian: Valyrian
     Main Color Theme:
       Main Color Theme: 'Liv pennañ an tem'
       Red: 'Ruz'
@@ -593,6 +596,7 @@ Settings:
     Add: Ouzhpennañ
     Remove: Skarzhañ
     Hide Channel Shows: Kuzhat ivinell "Abadennoù" ar chadenn
+    More Items Count: +{count} ouzhpenn…
   Data Settings:
     Data Settings: 'Roadennoù'
     Select Export Type: 'Choaz doare ezporzhiañ'
@@ -649,6 +653,7 @@ Settings:
     Unknown setting key: "Alc'hwez kefluniañ dianav : {key}"
     Non-transferable setting key: "Alc'hwez kefluniañ dibosupl da dreuzkas : {key}"
     Settings Tooltip: N'haller ket ezporzhiañ pe enporzhiañ arventennoù a denn d'an OS/implijer pe d'ar re arnodel (da sk., proksi, lenner diavaez, teuliad tapadennoù-skramm...)
+    Playlists have been successfully imported: 1/{total} roll-videoioù a zo bet enporzhiet gant berzh | {count}/{total} roll-videoioù a zo bet enporzhiet gant berzh
   Proxy Settings:
     Proxy Settings: 'Proksi'
     Enable Tor / Proxy: 'Gweredekaat Tor / Proksi'
@@ -705,6 +710,9 @@ Settings:
     Set Password To Prevent Access: 'Lakaat ur ger-tremen evit gwareziñ an arventennoù'
     Set Password: 'Termeniñ ur ger-termen'
     Remove Password: 'Dilemel ar ger-tremen'
+  Search Settings: Arventennoù Klask
+  Settings found: 1 arventenn kavet | {count} arventenn kavet
+  No Matching Settings: N'eus arventenn ebet a glotfe gant ho klask.
 About:
   #On About page
   About: 'A-zivout'
@@ -1053,6 +1061,7 @@ Comments:
   Hide Replies: Kuzhat ar respont | Kuzhat ar respontoù
   Loading replies: O kargañ ar respontoù...
   Comments are turned off: Lazhet eo an evezhiadennoù
+  Show Replies: Diskouez ar respontoù
 Up Next: 'Da-heul'
 
 #Tooltips
@@ -1138,8 +1147,6 @@ Yes, Delete: 'Ya, Dilemel'
 Yes, Restart: 'Ya, Adloc''hañ'
 Yes, Open Link: 'Ya, digeriñ al liamm'
 Cancel: 'Nullañ'
-# symbol used to indicate that an item is correct
-checkmark: '✓'
 # French is the only language that should change this (they have a space before the colon)
 Display Label: '{label} : {value}'
 KeyboardShortcutPrompt:

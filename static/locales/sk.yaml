@@ -275,7 +275,7 @@ Settings:
       Solarized Dark: Solarized tmavá
       Everforest Dark Medium: Everforest tmavá stredná
       Catppuccin Latte: Catppuccin Latte
-      Valyrian: Valyrian
+      Valyrian: Valyrijský
     Main Color Theme:
       Main Color Theme: 'Hlavná farba témy'
       Red: 'Červená'
@@ -1137,7 +1137,6 @@ Age Restricted:
   This channel is age restricted: Tento kanál je vekovo obmedzený
 shortcutLabelSeparator: ｜
 Display Label: '{label}: {value}'
-checkmark: ✓
 Cancel: Zrušiť
 Yes, Open Link: Áno, otvoriť odkaz
 Yes, Restart: Áno, reštartovať
